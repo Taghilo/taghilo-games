@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taghilo Games</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0d1420;color:#fff;
+ font-family:Tahoma,Arial,sans-serif;
+}
+header{
+ padding:24px 18px;text-align:center;
+ background:linear-gradient(135deg,#102c50,#101827);
+ border-bottom:1px solid #263c59;
+}
+header h1{margin:0;color:#4db2ff;font-size:28px}
+header p{color:#9eb6d1}
+.container{max-width:600px;margin:auto;padding:18px}
+.card{
+ background:#182536;border:1px solid #263b54;
+ border-radius:18px;padding:18px;margin-bottom:14px;
+}
+.card h2{margin-top:0}
+.gamebtn{
+ width:100%;padding:16px;margin:7px 0;
+ border:0;border-radius:12px;background:#243b56;
+ color:white;font-size:17px;cursor:pointer;
+}
+.gamebtn:hover{background:#167bd1}
+.primary{background:#1688e8}
+.back{background:#33465d}
+#screen{min-height:300px}
+.result{font-size:20px;text-align:center;margin:20px 0}
+.small{color:#9eb6d1;font-size:13px}
+input{
+ width:100%;padding:14px;border-radius:10px;
+ border:1px solid #405875;background:#101a28;
+ color:white;font-size:18px;margin:10px 0
+}
+.memory{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:8px;margin-top:15px
+}
+.tile{
+ height:65px;background:#244263;border-radius:12px;
+ display:flex;align-items:center;justify-content:center;
+ font-size:27px;cursor:pointer
+}
+.tile.open,.tile.done{background:#167bd1}
+.choices{display:flex;gap:8px}
+.choices button{flex:1;font-size:25px}
+footer{text-align:center;color:#70849c;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎮 TAGHILO GAMES</h1>
+<p>بازی کن، فکر کن، رکورد بزن!</p>
+</header>
+
+<div class="container">
+<div id="screen"></div>
+</div>
+
+<footer>TAGHILO GAMES</footer>
+
+<script>
+const screen=document.getElementById("screen");
+
+function home(){
+ screen.innerHTML=`
+ <div class="card">
+ <h2>🎯 انتخاب بازی</h2>
+ <button class="gamebtn primary" onclick="rps()">🪨 سنگ کاغذ قیچی</button>
+ <button class="gamebtn" onclick="memory()">🧠 بازی حافظه</button>
+ <button class="gamebtn" onclick="guess()">🔢 حدس عدد</button>
+ </div>
+ <div class="card small">بازی‌های جدید به‌زودی اضافه می‌شوند!</div>
+ `;
+}
+
+// ROCK PAPER SCISSORS
+function rps(){
+ screen.innerHTML=`
+ <div class="card">
+ <h2>🪨 سنگ کاغذ قیچی</h2>
+ <p class="small">ربات شکست‌ناپذیر است! می‌توانی امتحانش کنی؟</p>
+ <div class="choices">
+ <button class="gamebtn" onclick="playRPS('rock')">🪨</button>
+ <button class="gamebtn" onclick="playRPS('paper')">📄</button>
+ <button class="gamebtn" onclick="playRPS('scissors')">✂️</button>
+ </div>
+ <div id="rpsresult" class="result">انتخاب کن!</div>
+ <button class="gamebtn back" onclick="home()">↩️ بازگشت</button>
+ </div>`;
+}
+
+function playRPS(player){
+ let bot;
+ if(player==="rock")bot="paper";
+ else if(player==="paper")bot="scissors";
+ else bot="rock";
+
+ const names={rock:"سنگ 🪨",paper:"کاغذ 📄",scissors:"قیچی ✂️"};
+
+ document.getElementById("rpsresult").innerHTML=
+ "انتخاب تو: "+names[player]+
+ "<br>انتخاب ربات: "+names[bot]+
+ "<br><br>🤖 ربات برنده شد!";
+}
+
+// MEMORY GAME
+let first=null,lock=false,matches=0;
+
+function memory(){
+ const symbols=["🐱","🐶","🦊","🐼","🐸","🐵","🐱","🐶","🦊","🐼","🐸","🐵"];
+ symbols.sort(()=>Math.random()-.5);
+ first=null;lock=false;matches=0;
+
+ screen.innerHTML=`
+ <div class="card">
+ <h2>🧠 بازی حافظه</h2>
+ <p>کارت‌های مشابه را پیدا کن!</p>
+ <div class="memory" id="board"></div>
+ <div id="memresult" class="result"></div>
+ <button class="gamebtn primary" onclick="memory()">🔄 دوباره</button>
+ <button class="gamebtn back" onclick="home()">↩️ بازگشت</button>
+ </div>`;
+
+ const board=document.getElementById("board");
+ symbols.forEach((symbol,i)=>{
+  const tile=document.createElement("div");
+  tile.className="tile";
+  tile.dataset.symbol=symbol;
+  tile.dataset.index=i;
+  tile.innerHTML="❔";
+  tile.onclick=()=>flip(tile);
+  board.appendChild(tile);
+ });
+}
+
+function flip(tile){
+ if(lock||tile.classList.contains("done")||
+ tile.classList.contains("open"))return;
+
+ tile.classList.add("open");
+ tile.innerHTML=tile.dataset.symbol;
+
+ if(!first){first=tile;return;}
+
+ lock=true;
+
+ if(first.dataset.symbol===tile.dataset.symbol){
+  first.classList.add("done");
+  tile.classList.add("done");
+  first=null;lock=false;matches++;
+
+  if(matches===6){
+   document.getElementById("memresult").innerHTML=
+   "🎉 آفرین! همه جفت‌ها را پیدا کردی!";
+  }
+ }else{
+  const old=first;
+  first=null;
+  setTimeout(()=>{
+   old.classList.remove("open");
+   tile.classList.remove("open");
+   old.innerHTML="❔";
+   tile.innerHTML="❔";
+   lock=false;
+  },800);
+ }
+}
+
+// GUESS NUMBER
+let secret,tries;
+
+function guess(){
+ secret=Math.floor(Math.random()*100)+1;
+ tries=0;
+
+ screen.innerHTML=`
+ <div class="card">
+ <h2>🔢 حدس عدد</h2>
+ <p>یک عدد بین ۱ تا ۱۰۰ حدس بزن!</p>
+ <input id="num" type="number" min="1" max="100" placeholder="عدد تو">
+ <button class="gamebtn primary" onclick="checkGuess()">ثبت حدس</button>
+ <div id="guessresult" class="result"></div>
+ <button class="gamebtn" onclick="guess()">🔄 بازی جدید</button>
+ <button class="gamebtn back" onclick="home()">↩️ بازگشت</button>
+ </div>`;
+}
+
+function checkGuess(){
+ const n=Number(document.getElementById("num").value);
+ if(!n||n<1||n>100){
+  document.getElementById("guessresult").innerHTML=
+  "یک عدد بین ۱ تا ۱۰۰ وارد کن!";
+  return;
+ }
+ tries++;
+
+ if(n===secret){
+  document.getElementById("guessresult").innerHTML=
+  "🎉 درست حدس زدی! تعداد تلاش: "+tries;
+ }else if(n<secret){
+  document.getElementById("guessresult").innerHTML="⬆️ عدد بزرگ‌تره!";
+ }else{
+  document.getElementById("guessresult").innerHTML="⬇️ عدد کوچک‌تره!";
+ }
+}
+
+home();
+</script>
+</body>
+</html>
